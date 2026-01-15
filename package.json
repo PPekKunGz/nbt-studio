@@ -1,4 +1,10 @@
 {
+  "name": "mc-nbtlabs",
+  "version": "1.0.0",
+  "main": "mc-nbtlabs.js",
+  "scripts": {
+    "start": "node mc-nbtlabs.js"
+  },
   "dependencies": {
     "express": "^5.2.1",
     "express-fileupload": "^1.5.2",
