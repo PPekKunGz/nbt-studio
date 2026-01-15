@@ -1,0 +1,8 @@
+{
+  "dependencies": {
+    "express": "^5.2.1",
+    "express-fileupload": "^1.5.2",
+    "mcnbt": "^2.0.3",
+    "prismarine-nbt": "^2.8.0"
+  }
+}

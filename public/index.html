@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NBT Studio Pro | Advanced Lab</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link rel="icon" href="https://nbtexplorer.org/wp-content/uploads/2025/08/nbt-150x150.png">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;600;800&family=Fira+Code:wght@400;500&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/jsoneditor/9.10.0/jsoneditor.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jsoneditor/9.10.0/jsoneditor.min.js"></script>
+    <style>
+        :root {
+            --studio-bg: #030712;
+            --card-bg: rgba(17, 24, 39, 0.7);
+            --accent-glow: rgba(56, 189, 248, 0.4);
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background: var(--studio-bg);
+            color: #f8fafc;
+            overflow: hidden;
+        }
+
+        /* Custom Premium JSONEditor */
+        .jsoneditor {
+            border: none !important;
+        }
+
+        .jsoneditor-menu {
+            background: rgba(30, 41, 59, 0.5) !important;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05) !important;
+            backdrop-filter: blur(10px);
+        }
+
+        .jsoneditor-tree {
+            background: transparent !important;
+        }
+
+        .jsoneditor-readonly {
+            color: #94a3b8 !important;
+        }
+
+        /* Prettier Syntax */
+        .jsoneditor-value.jsoneditor-string {
+            color: #10b981 !important;
+        }
+
+        /* Emerald */
+        .jsoneditor-value.jsoneditor-number {
+            color: #3b82f6 !important;
+        }
+
+        /* Blue */
+        .jsoneditor-field {
+            color: #e2e8f0 !important;
+            font-family: 'Fira Code', monospace;
+            font-size: 13px;
+        }
+
+        .glass-panel {
+            background: var(--card-bg);
+            backdrop-filter: blur(24px);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .sidebar-item:hover {
+            background: rgba(56, 189, 248, 0.1);
+            color: #38bdf8;
+        }
+
+        @keyframes glow {
+
+            0%,
+            100% {
+                opacity: 0.3;
+            }
+
+            50% {
+                opacity: 0.6;
+            }
+        }
+
+        .neon-glow {
+            animation: glow 4s infinite ease-in-out;
+        }
+    </style>
+</head>
+
+<body class="h-screen flex flex-col">
+
+    <div class="fixed -top-24 -left-24 w-96 h-96 bg-blue-600/20 blur-[120px] rounded-full neon-glow"></div>
+    <div class="fixed top-1/2 -right-24 w-80 h-80 bg-purple-600/10 blur-[100px] rounded-full neon-glow"></div>
+
+    <nav class="h-16 flex items-center justify-between px-8 glass-panel z-50">
+        <div class="flex items-center gap-3">
+            <div
+                class="w-8 h-8 bg-sky-500 rounded-lg flex items-center justify-center shadow-[0_0_20px_rgba(56,189,248,0.5)]">
+                <i data-lucide="zap" class="text-white w-5 h-5 fill-white"></i>
+            </div>
+            <span class="text-xl font-extrabold tracking-tight">NBT<span class="text-sky-500">Pro</span></span>
+        </div>
+        <div class="flex items-center gap-4">
+            <button id="downloadBtn"
+                class="bg-sky-500 hover:bg-sky-400 text-white px-5 py-2 rounded-xl text-sm font-bold transition-all flex items-center gap-2 shadow-lg shadow-sky-500/20 active:scale-95">
+                <i data-lucide="save" class="w-4 h-4"></i> Export Data
+            </button>
+        </div>
+    </nav>
+
+    <div class="flex-1 flex overflow-hidden">
+
+        <main class="flex-1 flex flex-col relative">
+
+            <div id="dropZone"
+                class="absolute inset-0 flex items-center justify-center z-40 bg-gray-950/80 backdrop-blur-sm transition-opacity duration-500">
+                <div
+                    class="max-w-md w-full glass-panel p-10 rounded-[40px] border-sky-500/30 border-2 border-dashed text-center group cursor-pointer">
+                    <div
+                        class="w-20 h-20 bg-sky-500/10 rounded-3xl flex items-center justify-center mx-auto mb-6 group-hover:scale-110 transition-transform duration-500">
+                        <i data-lucide="file-up" class="w-10 h-10 text-sky-400"></i>
+                    </div>
+                    <h2 class="text-2xl font-bold mb-2">Initialize Workspace</h2>
+                    <p class="text-gray-400 mb-8 font-light">Drag and drop <code class="text-sky-400">level.dat</code>
+                        to begin</p>
+                    <button
+                        class="bg-white/5 hover:bg-white/10 text-white border border-white/10 px-8 py-3 rounded-2xl text-sm transition-all">Browse
+                        Files</button>
+                </div>
+            </div>
+
+            <div id="editorPane" class="flex-1 overflow-hidden opacity-0 translate-y-4 transition-all duration-700">
+                <div id="jsoneditor" class="h-full"></div>
+            </div>
+
+        </main>
+    </div>
+
+    <footer
+        class="h-8 glass-panel px-6 flex items-center justify-between text-[10px] text-gray-500 uppercase tracking-widest font-bold">
+        <div class="flex items-center gap-4">
+            <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-sky-500"></span> System
+                Ready</span>
+            <span id="fileNameDisplay">No Active Project</span>
+        </div>
+        <div>Prismarine Engine v2.0</div>
+    </footer>
+
+    <input type="file" id="fileInput" class="hidden">
+
+    <script>
+        lucide.createIcons();
+
+        const container = document.getElementById("jsoneditor");
+        const editor = new JSONEditor(container, {
+            mode: 'tree',
+            name: 'NBT_DATABASE',
+            mainMenuBar: false, // ซ่อนเมนูเดิมเพื่อให้ดูคลีน
+            navigationBar: true,
+            statusBar: false
+        });
+
+        const dropZone = document.getElementById('dropZone');
+        const fileInput = document.getElementById('fileInput');
+        const downloadBtn = document.getElementById('downloadBtn');
+        const editorPane = document.getElementById('editorPane');
+        const fileNameDisplay = document.getElementById('fileNameDisplay');
+
+        dropZone.onclick = () => fileInput.click();
+        fileInput.onchange = (e) => handleUpload(e.target.files[0]);
+
+        async function handleUpload(file) {
+            if (!file) return;
+            const formData = new FormData();
+            formData.append('nbtFile', file);
+
+            try {
+                const response = await fetch('/upload', { method: 'POST', body: formData });
+                const data = await response.json();
+
+                editor.set(data);
+
+                // Studio Transition
+                dropZone.style.opacity = '0';
+                setTimeout(() => {
+                    dropZone.style.display = 'none';
+                    editorPane.classList.remove('opacity-0', 'translate-y-4');
+                    editorPane.classList.add('opacity-100', 'translate-y-0');
+                    fileNameDisplay.innerText = "Project: " + file.name;
+                }, 500);
+
+            } catch (err) {
+                console.error(err);
+                alert("Decryption Failed");
+            }
+        }
+
+        downloadBtn.onclick = async () => {
+            const response = await fetch('/download', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(editor.get())
+            });
+            if (response.ok) {
+                const blob = await response.blob();
+                const url = window.URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = "level.dat";
+                a.click();
+            }
+        };
+    </script>
+</body>
+
+</html>
